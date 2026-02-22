@@ -1,0 +1,31 @@
+# Data
+data/raw/
+data/embeddings/*.npy
+data/processed/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+
+# Experiments
+experiments/results/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+
+# LaTeX
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.fdb_latexmk
+paper/*.fls

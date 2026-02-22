@@ -1,0 +1,120 @@
+# MoM Paper — Experiment Configuration
+# All hyperparameters for reproducing results (seed=42)
+
+random_seed: 42
+
+# ── Data ───────────────────────────────────────────────────────────────────
+data:
+  experiments_repo: "https://github.com/swe-bench/experiments.git"
+  hf_dataset: "princeton-nlp/SWE-bench_Verified"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  embeddings_dir: "data/embeddings"
+
+  # 21 curated models — diverse base LLMs × agent frameworks, 22–79 % accuracy
+  include_models:
+    # Frontier (>75 %)
+    - "20251215_livesweagent_claude-opus-4-5"
+    - "20250928_trae_doubao_seed_code"
+    - "20251120_livesweagent_gemini-3-pro-preview"
+    - "20250804_epam-ai-run-claude-4-sonnet"
+    - "20250819_ACoder"
+    # High (70–75 %)
+    - "20250807_openhands_gpt5"
+    - "20250603_Refact_Agent_claude-4-sonnet"
+    - "20250522_tools_claude-4-opus"
+    - "20250805_openhands-Qwen3-Coder-480B-A35B-Instruct"
+    - "20250516_cortexa_o3"
+    # Mid (55–70 %)
+    - "20250522_sweagent_claude-4-sonnet-20250514"
+    - "20250415_openhands"
+    - "20250117_wandb_programmer_o1_crosscheck5"
+    - "20241221_codestory_midwit_claude-3-5-sonnet_swe-search"
+    - "20241029_OpenHands-CodeAct-2.1-sonnet-20241022"
+    # Lower (25–50 %)
+    - "20240820_honeycomb"
+    - "20240628_autocoderover-v20240620"
+    - "20240620_sweagent_claude3.5sonnet"
+    - "20240612_MASAI_gpt4o"
+    - "20240509_amazon-q-developer-agent-20240430-dev"
+    - "20240402_sweagent_gpt4"
+
+  # Human-readable display names for figures/tables
+  model_aliases:
+    "20251215_livesweagent_claude-opus-4-5": "LiveSWE + Claude Opus 4.5"
+    "20250928_trae_doubao_seed_code": "Trae + Doubao Seed"
+    "20251120_livesweagent_gemini-3-pro-preview": "LiveSWE + Gemini 3 Pro"
+    "20250804_epam-ai-run-claude-4-sonnet": "EPAM + Claude 4 Sonnet"
+    "20250819_ACoder": "ACoder"
+    "20250807_openhands_gpt5": "OpenHands + GPT-5"
+    "20250603_Refact_Agent_claude-4-sonnet": "Refact + Claude 4 Sonnet"
+    "20250522_tools_claude-4-opus": "Claude 4 Opus (Tools)"
+    "20250805_openhands-Qwen3-Coder-480B-A35B-Instruct": "OpenHands + Qwen3 480B"
+    "20250516_cortexa_o3": "Cortexa + O3"
+    "20250522_sweagent_claude-4-sonnet-20250514": "SWE-Agent + Claude 4 Sonnet"
+    "20250415_openhands": "OpenHands"
+    "20250117_wandb_programmer_o1_crosscheck5": "W&B Programmer + O1"
+    "20241221_codestory_midwit_claude-3-5-sonnet_swe-search": "CodeStory + Claude 3.5"
+    "20241029_OpenHands-CodeAct-2.1-sonnet-20241022": "OpenHands + Claude 3.5 Sonnet"
+    "20240820_honeycomb": "Honeycomb"
+    "20240628_autocoderover-v20240620": "AutoCodeRover"
+    "20240620_sweagent_claude3.5sonnet": "SWE-Agent + Claude 3.5 Sonnet"
+    "20240612_MASAI_gpt4o": "MASAI + GPT-4o"
+    "20240509_amazon-q-developer-agent-20240430-dev": "Amazon Q Developer"
+    "20240402_sweagent_gpt4": "SWE-Agent + GPT-4"
+
+# ── Embeddings ─────────────────────────────────────────────────────────────
+embeddings:
+  models:
+    - name: "all-MiniLM-L6-v2"
+      type: "sentence-transformer"
+      dim: 384
+      label: "MiniLM (Generic)"
+    - name: "microsoft/codebert-base"
+      type: "transformer"
+      dim: 768
+      label: "CodeBERT"
+    - name: "microsoft/unixcoder-base"
+      type: "transformer"
+      dim: 768
+      label: "UniXcoder"
+
+  tfidf:
+    max_features: 5000
+    ngram_range: [1, 2]
+
+  text_field: "problem_statement"
+  batch_size: 32
+
+# ── Clustering ─────────────────────────────────────────────────────────────
+clustering:
+  algorithms: ["kmeans", "hdbscan", "gmm"]
+  k_values: [3, 5, 10, 15, 20]
+  hdbscan:
+    min_cluster_size: 10
+    min_samples: 5
+  stability:
+    n_runs: 10
+
+# ── Routing / evaluation ──────────────────────────────────────────────────
+routing:
+  cv_folds: 5
+
+# ── Statistical testing ───────────────────────────────────────────────────
+statistics:
+  bootstrap_n_resamples: 1000
+  confidence_level: 0.95
+  mcnemar_correction: true
+
+# ── Visualization ─────────────────────────────────────────────────────────
+visualization:
+  dpi: 300
+  format: "pdf"
+  figsize_single: [6, 4]
+  figsize_double: [12, 5]
+  umap:
+    n_neighbors: 15
+    min_dist: 0.1
+    metric: "cosine"
+  colormap: "viridis"
+  output_dir: "paper/figures"
