@@ -1,0 +1,377 @@
+[
+  {
+    "fold": 0,
+    "selected": {
+      "embedding": "microsoft__codebert-base",
+      "k": 3,
+      "validation_hits": 324,
+      "validation_n": 400,
+      "validation_accuracy": 0.81
+    },
+    "candidates": [
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 3,
+        "validation_hits": 311,
+        "validation_n": 400,
+        "validation_accuracy": 0.7775
+      },
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 5,
+        "validation_hits": 308,
+        "validation_n": 400,
+        "validation_accuracy": 0.77
+      },
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 10,
+        "validation_hits": 307,
+        "validation_n": 400,
+        "validation_accuracy": 0.7675
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 3,
+        "validation_hits": 324,
+        "validation_n": 400,
+        "validation_accuracy": 0.81
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 5,
+        "validation_hits": 319,
+        "validation_n": 400,
+        "validation_accuracy": 0.7975
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 10,
+        "validation_hits": 319,
+        "validation_n": 400,
+        "validation_accuracy": 0.7975
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 3,
+        "validation_hits": 312,
+        "validation_n": 400,
+        "validation_accuracy": 0.78
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 5,
+        "validation_hits": 317,
+        "validation_n": 400,
+        "validation_accuracy": 0.7925
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 10,
+        "validation_hits": 315,
+        "validation_n": 400,
+        "validation_accuracy": 0.7875
+      }
+    ]
+  },
+  {
+    "fold": 1,
+    "selected": {
+      "embedding": "microsoft__codebert-base",
+      "k": 5,
+      "validation_hits": 314,
+      "validation_n": 400,
+      "validation_accuracy": 0.785
+    },
+    "candidates": [
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 3,
+        "validation_hits": 301,
+        "validation_n": 400,
+        "validation_accuracy": 0.7525
+      },
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 5,
+        "validation_hits": 311,
+        "validation_n": 400,
+        "validation_accuracy": 0.7775
+      },
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 10,
+        "validation_hits": 309,
+        "validation_n": 400,
+        "validation_accuracy": 0.7725
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 3,
+        "validation_hits": 311,
+        "validation_n": 400,
+        "validation_accuracy": 0.7775
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 5,
+        "validation_hits": 314,
+        "validation_n": 400,
+        "validation_accuracy": 0.785
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 10,
+        "validation_hits": 305,
+        "validation_n": 400,
+        "validation_accuracy": 0.7625
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 3,
+        "validation_hits": 306,
+        "validation_n": 400,
+        "validation_accuracy": 0.765
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 5,
+        "validation_hits": 306,
+        "validation_n": 400,
+        "validation_accuracy": 0.765
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 10,
+        "validation_hits": 303,
+        "validation_n": 400,
+        "validation_accuracy": 0.7575
+      }
+    ]
+  },
+  {
+    "fold": 2,
+    "selected": {
+      "embedding": "microsoft__codebert-base",
+      "k": 5,
+      "validation_hits": 319,
+      "validation_n": 400,
+      "validation_accuracy": 0.7975
+    },
+    "candidates": [
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 3,
+        "validation_hits": 311,
+        "validation_n": 400,
+        "validation_accuracy": 0.7775
+      },
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 5,
+        "validation_hits": 306,
+        "validation_n": 400,
+        "validation_accuracy": 0.765
+      },
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 10,
+        "validation_hits": 307,
+        "validation_n": 400,
+        "validation_accuracy": 0.7675
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 3,
+        "validation_hits": 307,
+        "validation_n": 400,
+        "validation_accuracy": 0.7675
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 5,
+        "validation_hits": 319,
+        "validation_n": 400,
+        "validation_accuracy": 0.7975
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 10,
+        "validation_hits": 309,
+        "validation_n": 400,
+        "validation_accuracy": 0.7725
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 3,
+        "validation_hits": 314,
+        "validation_n": 400,
+        "validation_accuracy": 0.785
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 5,
+        "validation_hits": 315,
+        "validation_n": 400,
+        "validation_accuracy": 0.7875
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 10,
+        "validation_hits": 310,
+        "validation_n": 400,
+        "validation_accuracy": 0.775
+      }
+    ]
+  },
+  {
+    "fold": 3,
+    "selected": {
+      "embedding": "all-MiniLM-L6-v2",
+      "k": 5,
+      "validation_hits": 319,
+      "validation_n": 400,
+      "validation_accuracy": 0.7975
+    },
+    "candidates": [
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 3,
+        "validation_hits": 317,
+        "validation_n": 400,
+        "validation_accuracy": 0.7925
+      },
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 5,
+        "validation_hits": 319,
+        "validation_n": 400,
+        "validation_accuracy": 0.7975
+      },
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 10,
+        "validation_hits": 314,
+        "validation_n": 400,
+        "validation_accuracy": 0.785
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 3,
+        "validation_hits": 314,
+        "validation_n": 400,
+        "validation_accuracy": 0.785
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 5,
+        "validation_hits": 317,
+        "validation_n": 400,
+        "validation_accuracy": 0.7925
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 10,
+        "validation_hits": 312,
+        "validation_n": 400,
+        "validation_accuracy": 0.78
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 3,
+        "validation_hits": 310,
+        "validation_n": 400,
+        "validation_accuracy": 0.775
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 5,
+        "validation_hits": 314,
+        "validation_n": 400,
+        "validation_accuracy": 0.785
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 10,
+        "validation_hits": 311,
+        "validation_n": 400,
+        "validation_accuracy": 0.7775
+      }
+    ]
+  },
+  {
+    "fold": 4,
+    "selected": {
+      "embedding": "microsoft__unixcoder-base",
+      "k": 3,
+      "validation_hits": 318,
+      "validation_n": 400,
+      "validation_accuracy": 0.795
+    },
+    "candidates": [
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 3,
+        "validation_hits": 314,
+        "validation_n": 400,
+        "validation_accuracy": 0.785
+      },
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 5,
+        "validation_hits": 309,
+        "validation_n": 400,
+        "validation_accuracy": 0.7725
+      },
+      {
+        "embedding": "all-MiniLM-L6-v2",
+        "k": 10,
+        "validation_hits": 304,
+        "validation_n": 400,
+        "validation_accuracy": 0.76
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 3,
+        "validation_hits": 310,
+        "validation_n": 400,
+        "validation_accuracy": 0.775
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 5,
+        "validation_hits": 307,
+        "validation_n": 400,
+        "validation_accuracy": 0.7675
+      },
+      {
+        "embedding": "microsoft__codebert-base",
+        "k": 10,
+        "validation_hits": 302,
+        "validation_n": 400,
+        "validation_accuracy": 0.755
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 3,
+        "validation_hits": 318,
+        "validation_n": 400,
+        "validation_accuracy": 0.795
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 5,
+        "validation_hits": 313,
+        "validation_n": 400,
+        "validation_accuracy": 0.7825
+      },
+      {
+        "embedding": "microsoft__unixcoder-base",
+        "k": 10,
+        "validation_hits": 308,
+        "validation_n": 400,
+        "validation_accuracy": 0.77
+      }
+    ]
+  }
+]

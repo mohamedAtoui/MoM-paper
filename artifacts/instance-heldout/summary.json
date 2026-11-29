@@ -1,0 +1,22 @@
+{
+  "evaluation": "saved-agent outcome replay; no fresh patch execution",
+  "split": "instance-held-out",
+  "n_instances": 500,
+  "n_agents": 21,
+  "router_accuracy": 0.792,
+  "train_selected_single_accuracy": 0.774,
+  "observed_oracle_accuracy": 0.898,
+  "seed": 42,
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "k_values": [
+    3,
+    5,
+    10
+  ],
+  "input_sha256": {
+    "outcomes.csv": "0941b1a75b0457e5221bb7e11cdd9da6354806920c7ff706741b8ba294c44bf6",
+    "instances.csv": "a0137d53ef85833a921cc0cd87f52af55aea914227ce2fe8b9bc0ecb13e2a6c3",
+    "embeddings.npz": "9f561180110b63072105e9cab5a73618e8bd88da208d58a5a07da81aa2659e69"
+  }
+}
