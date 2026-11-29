@@ -11,11 +11,18 @@ def fixture():
     return matrix, {"fixture": np.arange(48).reshape(24, 2)}, [f"repo-{i // 4}" for i in range(24)]
 
 
-def test_nested_repository_splits_and_denominators():
+@pytest.mark.parametrize("index_name", [None, "instance_id", "legacy_issue_key"])
+def test_nested_repository_splits_and_denominators(index_name):
     matrix, features, repos = fixture()
+    matrix.index.name = index_name
     frame, selections, splits, summary = run_nested(matrix, features, repos,
         k_values=(1, 2), outer_folds=3, inner_folds=2, grouped=True)
     mapping = dict(zip(matrix.index, repos))
+    assert frame.columns.tolist() == [
+        "instance_id", "repo", "fold", "selected_agent", "correct",
+        "best_single_agent", "best_single_correct", "oracle_correct",
+    ]
+    assert frame.instance_id.tolist() == matrix.index.tolist()
     assert len(frame) == 24 and frame.instance_id.is_unique
     assert summary["n_instances"] == 24
     assert len(selections) == 3

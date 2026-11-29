@@ -85,7 +85,10 @@ def run_nested(matrix, features, repositories, *, k_values=(3, 5, 10), outer_fol
                               "inner": [{"train_ids": ids[train[a]].tolist(),
                                          "validation_ids": ids[train[b]].tolist()}
                                         for a, b in inner]})
-    frame = pd.DataFrame(predictions).set_index("instance_id").loc[matrix.index].reset_index()
+    # .loc may inherit the selector index's name (including None) in pandas.
+    # Export a stable identifier column regardless of the caller's index metadata.
+    frame = (pd.DataFrame(predictions).set_index("instance_id")
+             .loc[matrix.index].rename_axis("instance_id").reset_index())
     summary = {"evaluation": "saved-agent outcome replay; no fresh patch execution",
                "split": "repository-held-out" if grouped else "instance-held-out",
                "n_instances": len(frame), "n_agents": len(matrix.columns),
