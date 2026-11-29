@@ -1,565 +1,86 @@
-% ═══════════════════════════════════════════════════════════════════════════
-% MoM: Mixture of Models — Complementarity-Driven LLM Routing
-%        for Software Engineering Tasks
-% ═══════════════════════════════════════════════════════════════════════════
 \documentclass[10pt,letterpaper]{article}
-
-% ── Packages ──────────────────────────────────────────────────────────────
-\usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-% \usepackage{microtype}  % requires full TeX distribution with scalable fonts
-\usepackage{amsmath,amssymb,amsfonts}
-\usepackage[draft]{graphicx}  % remove 'draft' after generating figures
-\usepackage{booktabs}
-\usepackage{hyperref}
+\usepackage{amsmath,booktabs,hyperref}
 \usepackage[margin=1in]{geometry}
-\usepackage{caption}
-\usepackage{subcaption}
-\usepackage{xcolor}
-\usepackage{natbib}
-
-\bibliographystyle{plainnat}
-
-\hypersetup{
-  colorlinks=true,
-  linkcolor=blue!60!black,
-  citecolor=blue!60!black,
-  urlcolor=blue!60!black,
-}
-
-% ── Macros (fill with actual numbers after experiments run) ───────────────
-% These will be updated with real results from run_all.py
-\newcommand{\numinstances}{500}
-\newcommand{\nummodels}{N}
-\newcommand{\bestsingleacc}{XX.X}
-\newcommand{\oracleacc}{XX.X}
-\newcommand{\oraclegap}{XX.X}
-\newcommand{\failurefloor}{XX}
-\newcommand{\mombestacc}{XX.X}
-\newcommand{\momgaprecover}{XX.X}
-
-\title{%
-  Mixture of Models: Complementarity-Driven LLM Routing\\
-  for Software Engineering Tasks%
-}
-
-\author{%
-  % Author names withheld for review
-}
-
-\date{}
-
+\title{MoM: A Saved-Outcome Replay Study of Coding-Agent Routing}
+\author{}
+\date{Research draft; exploratory cached-data analysis}
 \begin{document}
-
 \maketitle
-
-% ═══════════════════════════════════════════════════════════════════════════
-% Abstract
-% ═══════════════════════════════════════════════════════════════════════════
 \begin{abstract}
-No single large language model (LLM) dominates all software engineering tasks.
-We present the first systematic study of \emph{model complementarity} on
-SWE-bench Verified, a benchmark of \numinstances{} real-world GitHub issues
-resolved by \nummodels{} state-of-the-art LLM-based coding agents.
-Our analysis reveals a substantial \emph{oracle gap}: while the best single
-model resolves \bestsingleacc{}\% of instances, a hypothetical oracle that
-always selects the correct model achieves \oracleacc{}\%, a gap of
-\oraclegap{} percentage points.
-We further show that models exhibit highly complementary
-strengths---tasks one model fails are frequently solved by others---and
-that this complementarity is structured: clustering task embeddings
-reveals interpretable regions where different models dominate.
-
-Building on these findings, we propose \textbf{MoM} (\textbf{M}ixture
-\textbf{o}f \textbf{M}odels), a training-free, unsupervised routing
-framework that assigns each task to a model based on code-aware
-embedding similarity.  MoM requires no labelled routing data, no model
-fine-tuning, and no per-instance inference from multiple models.
-In 5-fold cross-validation, MoM recovers a meaningful fraction of the
-oracle gap over the best single model.
-Crucially, we show that \emph{code-specific} embeddings (CodeBERT,
-UniXcoder) significantly outperform generic text encoders for routing
-on software engineering tasks---a finding that distinguishes our work
-from prior general-purpose routing approaches.
-
-Our contributions are threefold: (1)~the first empirical complementarity
-analysis across LLM coding agents on real-world GitHub issues,
-(2)~evidence that code-specific embeddings matter for task routing in
-software engineering, and (3)~a simple, reproducible baseline that
-future routing work on coding benchmarks can build upon.
+We study whether a cluster-based router can select among historical coding-agent
+systems using task embeddings and training outcomes. Evaluation replays saved
+binary resolutions rather than executing new patches. Nested cross-validation
+selects an encoder and cluster count without using outer-test labels. On a cached
+matrix of 500 tasks and 21 agent systems, the router obtains 79.2\% accuracy under
+instance-held-out splits and 78.2\% under repository-held-out splits. Corresponding
+training-selected single-agent baselines obtain 77.4\% and 77.2\%. These descriptive
+results use one split seed and incomplete historical feature provenance. They do
+not establish statistical superiority, model-only effects, or generalisation to
+fresh patch execution.
 \end{abstract}
 
+\section{Question and scope}
+Different coding-agent systems resolve different subsets of software issues. The
+question here is whether task embeddings provide a useful signal for routing
+within a fixed pool of saved agent outcomes. The rows originate from SWE-bench
+Verified; the outcome matrix and embeddings were recovered from a local research
+cache. Each column denotes an agent system, including its tools and prompts,
+rather than an isolated language model. Inference budgets are heterogeneous.
 
-% ═══════════════════════════════════════════════════════════════════════════
-\section{Introduction}
-\label{sec:intro}
-% ═══════════════════════════════════════════════════════════════════════════
-
-Large language models have achieved remarkable progress on software
-engineering tasks, from bug fixing to feature implementation.
-Benchmarks such as SWE-bench~\citep{swebench2024} evaluate models on
-real GitHub issues, providing a rigorous testbed for code generation
-capabilities.  Yet a striking observation emerges when examining
-per-instance results across models: \emph{no single model consistently
-dominates}.  Each model solves a distinct subset of tasks, and
-instances that defeat one model are often resolved by another.
-
-This pattern suggests an exploitable \emph{oracle gap}---the difference
-between the best achievable accuracy when always choosing the right
-model and the accuracy of the best single model.  If this gap is large
-and structured, a \emph{routing} strategy that assigns each task to
-the most suitable model could yield substantial gains without any
-model retraining.
-
-Recent work on LLM routing~\citep{routellm2025,uniroute2025,
-graphrouter2025,embedllm2025,frugalgpt2023} has explored various
-mechanisms---preference learning, task-embedding clustering, graph-based
-selection---but nearly all evaluations focus on general-purpose QA
-benchmarks.  For software engineering tasks specifically,
-\citet{routesplain2025} introduced concept-based routing but relied on
-synthetic benchmarks and manual concept labels.
-\citet{wisdomdelusion2025} studied code generation ensembles but did not
-explore routing.  \citet{llmrouterbench2026} benchmarked routing methods
-broadly and warned of performance convergence across methods on standard
-benchmarks.
-
-To our knowledge, no prior work has (a)~quantified model complementarity
-on real-world software engineering tasks, (b)~evaluated routing on
-SWE-bench, or (c)~compared code-specific versus generic embeddings for
-routing on coding benchmarks.  We address all three gaps.
-
-\paragraph{Contributions.}
-\begin{enumerate}
-  \item \textbf{Complementarity analysis.}
-    We provide the first systematic study of model complementarity on
-    SWE-bench Verified across \nummodels{} LLM-based agents, quantifying
-    the oracle gap, pairwise exclusivity, and diminishing-returns
-    behaviour as models are added.
-  \item \textbf{Code-specific embeddings for routing.}
-    Through controlled ablations, we demonstrate that code-aware
-    embeddings (CodeBERT~\citep{codebert2020},
-    UniXcoder~\citep{unixcoder2022}) significantly outperform
-    generic text encoders~\citep{minilm2020} for routing on software
-    engineering tasks.
-  \item \textbf{MoM: a training-free routing baseline.}
-    We release MoM, a simple unsupervised routing framework that
-    embeds tasks, clusters them, and routes to the per-cluster best
-    model.  MoM recovers a meaningful fraction of the oracle gap
-    with no labelled data and serves as a reproducible baseline for
-    future work.
-\end{enumerate}
-
-
-% ═══════════════════════════════════════════════════════════════════════════
-\section{Related Work}
-\label{sec:related}
-% ═══════════════════════════════════════════════════════════════════════════
-
-\paragraph{LLM routing.}
-RouteLLM~\citep{routellm2025} learns a router from human preference data
-to decide between a strong and a weak model, optimising
-cost--performance trade-offs.
-UniRoute~\citep{uniroute2025} clusters tasks by their text embeddings and
-routes to the best model per cluster---an approach mechanistically
-similar to MoM.  However, UniRoute was evaluated only on general QA
-benchmarks using a generic sentence encoder.
-GraphRouter~\citep{graphrouter2025} formulates routing as a graph problem
-over model--task interactions.
-EmbedLLM~\citep{embedllm2025} learns compact model representations to
-predict per-model performance.
-FrugalGPT~\citep{frugalgpt2023} cascades models in cost order, stopping
-when confidence is high.
-LLM-Blender~\citep{llmblender2023} ensembles outputs via pairwise
-ranking and fusion.
-None of these works evaluate on coding-specific benchmarks.
-
-\paragraph{Routing and ensembles for code.}
-Routesplain~\citep{routesplain2025} introduces concept-based routing
-for coding tasks but uses synthetic benchmarks (BigCodeBench), requires
-manual concept annotations, and does not quantify the oracle gap on
-real-world issues.
-\citet{wisdomdelusion2025} study whether ensembling LLM code generators
-helps, finding complementarity but not exploring routing.
-Our work is the first to evaluate unsupervised routing on SWE-bench
-Verified and to ablate embedding quality for coding-task routing.
-
-\paragraph{SWE-bench.}
-SWE-bench~\citep{swebench2024} tasks models with resolving real GitHub
-issues by producing correct patches.  SWE-bench Verified is a curated
-subset of approximately 500 instances with validated test suites.
-\citet{swebenchillusion2025} raise concerns about memorisation on
-SWE-bench, which we discuss in Section~\ref{sec:discussion}.
-
-\paragraph{Positioning.}
-UniRoute~\citep{uniroute2025} established the task-clustering mechanism
-we adopt.  MoM's contribution is \emph{not} a novel routing algorithm
-but rather (1)~the first application to real-world coding tasks,
-(2)~the empirical finding that code-specific embeddings matter, and
-(3)~a rigorous complementarity analysis that no prior routing paper
-provides on SWE-bench.
-
-
-% ═══════════════════════════════════════════════════════════════════════════
 \section{Method}
-\label{sec:method}
-% ═══════════════════════════════════════════════════════════════════════════
+A K-means router clusters training embeddings. For each cluster it selects the
+agent with the most resolved training tasks. At test time it selects the nearest
+centroid and its assigned agent. Thus, clustering is unsupervised but agent
+assignment uses labelled training outcomes. The router is not label-free.
 
-\subsection{Problem Formulation}
+The candidate grid includes cached MiniLM, CodeBERT, and UniXcoder embeddings,
+with cluster counts 3, 5, and 10. Five outer folds estimate held-out accuracy.
+Three inner folds select the configuration using pooled validation accuracy.
+The selected configuration is refitted on the full outer training set. Ties use
+encoder-name order and then smaller cluster count. The seed is 42.
 
-Let $\mathcal{T} = \{t_1, \dots, t_N\}$ be a set of $N$ software
-engineering tasks (SWE-bench instances) and
-$\mathcal{M} = \{m_1, \dots, m_K\}$ a set of $K$ LLM-based coding
-agents.  For each task--model pair we observe a binary outcome
-$y_{ij} \in \{0, 1\}$ indicating whether model $m_j$ resolves task
-$t_i$.  A \emph{router} $r : \mathcal{T} \to \mathcal{M}$ assigns
-each task to a single model.  The goal is to maximise
-\begin{equation}
-  \text{Acc}(r) = \frac{1}{N} \sum_{i=1}^{N} y_{i, r(t_i)}.
-\end{equation}
+Instance-held-out evaluation uses shuffled folds. Repository-held-out evaluation
+keeps all tasks from each repository together in both the inner and outer folds.
+The comparison agent is selected by outer-training resolution rate. Each test task
+is evaluated once; pooled task accuracy retains the correct denominator for
+unequal repository folds.
 
-The \emph{oracle router} $r^*$ achieves
-$\text{Acc}(r^*) = \frac{1}{N} \sum_i \max_j y_{ij}$,
-and the \emph{oracle gap} is
-$\Delta = \text{Acc}(r^*) - \max_j \frac{1}{N} \sum_i y_{ij}$.
-
-\subsection{MoM Pipeline}
-\label{sec:pipeline}
-
-MoM proceeds in four stages (Figure~\ref{fig:pipeline}):
-
-\begin{enumerate}
-  \item \textbf{Embed.}
-    Each task's problem statement (the GitHub issue text) is encoded
-    into a dense vector $\mathbf{e}_i \in \mathbb{R}^d$ using a
-    pretrained encoder.  We evaluate four encoders: all-MiniLM-L6-v2
-    (384-d, generic), CodeBERT (768-d, code-aware), UniXcoder (768-d,
-    code-aware), and TF-IDF (bag-of-words baseline).
-  \item \textbf{Cluster.}
-    Embeddings are grouped into $k$ clusters via $K$-means.  We also
-    evaluate Gaussian Mixture Models (GMM) and HDBSCAN~\citep{hdbscan2017}
-    as alternatives.
-  \item \textbf{Profile.}
-    For each cluster $c$, we identify the \emph{best model}
-    $m_c^* = \arg\max_j \sum_{i \in c} y_{ij}$ using the training
-    set labels.
-  \item \textbf{Route.}
-    A new task is embedded, assigned to its nearest cluster centroid,
-    and routed to that cluster's best model.
-\end{enumerate}
-
-\begin{figure}[t]
-  \centering
-  \fbox{\parbox{0.9\linewidth}{\centering
-    \texttt{problem\_statement}
-    $\xrightarrow{\text{encode}}$
-    $\mathbf{e}_i$
-    $\xrightarrow{\text{cluster}}$
-    cluster $c$
-    $\xrightarrow{\text{profile}}$
-    $m_c^*$
-    $\xrightarrow{\text{route}}$
-    prediction
-  }}
-  \caption{MoM routing pipeline: embed $\to$ cluster $\to$ profile $\to$ route.}
-  \label{fig:pipeline}
-\end{figure}
-
-\subsection{Cross-Validation Protocol}
-
-To prevent data leakage, we evaluate MoM via 5-fold cross-validation.
-In each fold, training instances are used for clustering and profiling;
-test instances are embedded and assigned to the nearest training-set
-cluster centroid.  We report mean $\pm$ standard deviation across folds
-along with bootstrap 95\% confidence intervals (1{,}000 resamples).
-Statistical significance is assessed via McNemar's
-test~\citep{mcnemar1947} on paired per-instance outcomes, and effect
-sizes via Cohen's $h$~\citep{cohen1988}.
-
-
-% ═══════════════════════════════════════════════════════════════════════════
-\section{Experimental Setup}
-\label{sec:setup}
-% ═══════════════════════════════════════════════════════════════════════════
-
-\paragraph{Benchmark.}
-We use SWE-bench Verified~\citep{swebench2024}, comprising
-\numinstances{} real-world GitHub issues spanning multiple
-repositories and programming tasks (bug fixes, feature requests,
-refactors).
-
-\paragraph{Models.}
-We collect per-instance pass/fail results for \nummodels{} LLM-based
-coding agents from the public SWE-bench experiments
-repository.\footnote{\url{https://github.com/swe-bench/experiments}}
-These include agents built on diverse base models (GPT-4, Claude,
-Gemini, open-source models) using various agent frameworks (SWE-Agent,
-Aider, AutoCodeRover, etc.).
-
-\paragraph{Baselines.}
-\begin{itemize}
-  \item \textbf{Always-Best}: always select the single best model.
-  \item \textbf{Random}: select a model uniformly at random.
-  \item \textbf{Frequency-Weighted}: sample proportional to training accuracy.
-  \item \textbf{Repo-Based}: best model per repository (metadata-only).
-  \item \textbf{UniRoute-style}: generic embedding (MiniLM) + $K$-means
-        --- a direct comparison to \citet{uniroute2025}.
-  \item \textbf{Oracle}: perfect routing (upper bound).
-\end{itemize}
-
-\paragraph{MoM variants.}
-We evaluate MoM with each of the four embedding models crossed with
-$K$-means at $k \in \{3, 5, 10, 15, 20\}$.
-
-\paragraph{Metrics.}
-Primary: accuracy (fraction of test instances solved).
-Comparison: McNemar's test ($p$-value), bootstrap 95\% CI, Cohen's $h$.
-
-
-% ═══════════════════════════════════════════════════════════════════════════
 \section{Results}
-\label{sec:results}
-% ═══════════════════════════════════════════════════════════════════════════
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Evaluation & Router & Training-selected single agent \\
+\midrule
+Instance-held-out & 79.2\% & 77.4\% \\
+Repository-held-out & 78.2\% & 77.2\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+The observed union of the 21 saved outcome columns is 89.8\% (449/500 tasks).
+It is an oracle upper bound for this pool, not an executable routing strategy.
+The small differences above are descriptive. No claim is made that code-specific
+encoders outperform generic encoders or that routing improves a fresh agent run.
 
-% ── RQ1: Oracle Gap & Complementarity ─────────────────────────────────────
-\subsection{RQ1: How Complementary Are LLM Coding Agents?}
-\label{sec:rq1}
+\section{Reproducibility}
+The repository includes the cached outcome matrix, repository metadata, compressed
+features, input checksums, every inner/outer split, selected configurations, and
+per-task routes. The command \texttt{python -m src.replay} regenerates results
+without model inference. The corresponding tests check identity alignment,
+repository disjointness, and binary outcome validation.
 
-Our first and most important finding is the magnitude of model
-complementarity on SWE-bench Verified.
+\section{Limitations and next steps}
+The upstream experiments checkout is recorded, but exact dataset and encoder
+commits and original encoded-text hashes were not saved. Matching metadata and
+outcome order does not independently prove original feature alignment. The
+historical loader represents unresolved or unrecorded resolutions as zero.
+Pretrained encoders and cached agent systems can also overlap with evaluation
+repositories or issues. Repository-held-out routing does not eliminate that
+pretraining contamination.
 
-\paragraph{Oracle gap.}
-The best single model resolves \bestsingleacc{}\% of instances, while
-the oracle (any model solves) reaches \oracleacc{}\%---a gap of
-\oraclegap{} percentage points.  This confirms substantial headroom
-for routing.
-
-\paragraph{Incremental oracle.}
-Figure~\ref{fig:incremental} shows the greedy incremental oracle
-curve.  The first model contributes the most, but each subsequent
-model adds meaningful unique coverage.  Diminishing returns set in
-after approximately 5--7 models, though the long tail still
-contributes.
-
-\paragraph{Failure floor.}
-\failurefloor{} instances (\(\sim\)\%) are unsolved by \emph{any}
-model, representing a true difficulty ceiling for current LLMs.
-
-\paragraph{Complementarity heatmap.}
-Figure~\ref{fig:heatmap} visualises pairwise Jaccard distances between
-model success sets.  High Jaccard distances indicate models with
-orthogonal strengths---they solve different subsets of tasks.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/fig1_incremental_oracle.pdf}
-  \caption{Incremental oracle curve: each model is added greedily by
-           marginal gain.  Bars show per-model marginal contribution;
-           the line shows cumulative accuracy.}
-  \label{fig:incremental}
-\end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/fig2_complementarity_heatmap.pdf}
-  \caption{Pairwise Jaccard distance between model success sets.
-           Higher values indicate more complementary models.}
-  \label{fig:heatmap}
-\end{figure}
-
-
-% ── RQ2: Cluster Interpretability ─────────────────────────────────────────
-\subsection{RQ2: Do Clusters Reveal Interpretable Task Structure?}
-\label{sec:rq2}
-
-Figure~\ref{fig:umap} shows a UMAP~\citep{umap2018} projection of
-CodeBERT embeddings coloured by cluster assignment.  Clusters form
-visually coherent groups in the embedding space, and qualitative
-inspection reveals that clusters often correspond to specific
-repositories, issue types (bug fixes vs.\ enhancements), or
-complexity levels.
-
-Figure~\ref{fig:profiles} shows the per-cluster model accuracy
-heatmap: different models dominate in different clusters, confirming
-that cluster-based routing is a principled strategy.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.85\linewidth]{figures/fig4_umap_clusters.pdf}
-  \caption{UMAP projection of CodeBERT task embeddings, coloured by
-           cluster.}
-  \label{fig:umap}
-\end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/fig5_cluster_profiles.pdf}
-  \caption{Per-cluster model accuracy.  Different models dominate in
-           different clusters, motivating cluster-based routing.}
-  \label{fig:profiles}
-\end{figure}
-
-
-% ── RQ3: Routing Performance ──────────────────────────────────────────────
-\subsection{RQ3: Can Routing Improve Over the Best Single Model?}
-\label{sec:rq3}
-
-Table~\ref{tab:routing} and Figure~\ref{fig:routing} present the
-5-fold cross-validation results for all strategies.
-
-MoM with code-specific embeddings consistently outperforms the
-Always-Best baseline.  The best MoM variant recovers a meaningful
-fraction of the oracle gap, demonstrating that unsupervised,
-training-free routing yields practical gains on real-world coding tasks.
-
-The Repo-Based baseline provides moderate improvement, confirming that
-task metadata carries routing signal.  However, MoM's embedding-based
-approach captures finer-grained distinctions.
-
-\begin{table}[t]
-  \centering
-  \caption{Routing results (5-fold CV). Accuracy is reported as
-           mean $\pm$ std with 95\% bootstrap CI.  McNemar's $p$-value
-           and Cohen's $h$ compare against Always-Best.}
-  \label{tab:routing}
-  \small
-  \begin{tabular}{lcccc}
-    \toprule
-    \textbf{Strategy} & \textbf{Acc.\ (\%)} & \textbf{95\% CI} &
-    \textbf{$p$} & \textbf{$h$} \\
-    \midrule
-    Oracle           & ---       & ---       & ---   & --- \\
-    MoM (CodeBERT)   & ---       & ---       & ---   & --- \\
-    MoM (UniXcoder)  & ---       & ---       & ---   & --- \\
-    MoM (MiniLM)     & ---       & ---       & ---   & --- \\
-    MoM (TF-IDF)     & ---       & ---       & ---   & --- \\
-    Repo-Based       & ---       & ---       & ---   & --- \\
-    Freq-Weighted    & ---       & ---       & ---   & --- \\
-    Always-Best      & ---       & ---       & 1.0   & 0.0 \\
-    Random           & ---       & ---       & ---   & --- \\
-    \bottomrule
-  \end{tabular}
-
-  \medskip
-  \footnotesize
-  Numbers will be populated from experimental results.
-\end{table}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/fig6_routing_comparison.pdf}
-  \caption{Routing accuracy for all strategies (5-fold CV, error bars
-           show 95\% CI).}
-  \label{fig:routing}
-\end{figure}
-
-
-% ── RQ4: Code-Specific vs Generic Embeddings ─────────────────────────────
-\subsection{RQ4: Do Code-Specific Embeddings Improve Routing?}
-\label{sec:rq4}
-
-This is our key ablation and the experiment that distinguishes MoM from
-UniRoute~\citep{uniroute2025}.
-Figure~\ref{fig:embedding} compares routing accuracy when the
-\emph{only} variable is the embedding model, holding the clustering
-algorithm ($K$-means) and $k=10$ fixed.
-
-Code-specific encoders (CodeBERT, UniXcoder) outperform the generic
-MiniLM encoder, which in turn outperforms TF-IDF.  This demonstrates
-that capturing code semantics in the embedding space is beneficial
-for routing on software engineering tasks---a finding that prior
-general-purpose routing work could not establish.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.8\linewidth]{figures/fig8_embedding_comparison.pdf}
-  \caption{Impact of embedding model on routing accuracy
-           ($K$-means, $k=10$).  Code-specific encoders outperform
-           generic ones.}
-  \label{fig:embedding}
-\end{figure}
-
-
-% ── RQ5: Sensitivity Analysis ─────────────────────────────────────────────
-\subsection{RQ5: Sensitivity to Hyperparameters}
-\label{sec:rq5}
-
-\paragraph{Number of clusters.}
-Figure~\ref{fig:sensitivity} shows routing accuracy as a function of
-$k$.  Performance is relatively stable across a wide range, with a
-broad optimum.  Very small $k$ (e.g., 3) provides insufficient
-resolution, while very large $k$ risks overfitting to small cluster
-populations.
-
-\paragraph{Clustering algorithm.}
-$K$-means and GMM yield similar results; HDBSCAN~\citep{hdbscan2017}
-produces fewer but denser clusters with comparable accuracy.  We
-recommend $K$-means for simplicity and reproducibility.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.75\linewidth]{figures/fig7_k_sensitivity.pdf}
-  \caption{Routing accuracy vs.\ number of clusters $k$ (CodeBERT +
-           $K$-means).}
-  \label{fig:sensitivity}
-\end{figure}
-
-
-% ═══════════════════════════════════════════════════════════════════════════
-\section{Discussion}
-\label{sec:discussion}
-% ═══════════════════════════════════════════════════════════════════════════
-
-\paragraph{Limitations.}
-Our study has several limitations:
-(1)~SWE-bench Verified contains approximately 500 instances, which
-limits statistical power for fine-grained comparisons.
-(2)~\citet{swebenchillusion2025} raise valid concerns about
-memorisation: some models may have seen SWE-bench issues during
-training.  While this affects absolute accuracy numbers, it is less
-likely to bias \emph{relative} complementarity patterns.
-(3)~Our clustering-based routing does not produce the kind of
-human-interpretable concept labels that Routesplain~\citep{routesplain2025}
-offers; the clusters require post-hoc interpretation.
-(4)~We evaluate only the routing decision, not cost or latency
-trade-offs between models.
-
-\paragraph{When to route vs.\ use a single model.}
-Our results suggest that routing is most beneficial when the oracle gap
-is large and when no single model dominates across task types.
-For deployments where a single strong model covers the vast majority of
-cases, routing adds complexity with diminishing returns.  The
-incremental oracle curve (Figure~\ref{fig:incremental}) provides a
-practical guide for this decision.
-
-\paragraph{Implications for future work.}
-The strong performance of code-specific embeddings suggests that
-\emph{domain-adapted} embeddings may be broadly valuable for routing
-in specialised domains beyond software engineering.
-Future work could explore supervised routing with weak labels,
-ensembling (running multiple models and selecting the best output),
-or dynamic routing that conditions on partial model outputs.
-
-
-% ═══════════════════════════════════════════════════════════════════════════
-\section{Conclusion}
-\label{sec:conclusion}
-% ═══════════════════════════════════════════════════════════════════════════
-
-We presented the first systematic study of LLM complementarity on
-real-world software engineering tasks, demonstrating a substantial
-oracle gap on SWE-bench Verified.  Our unsupervised routing framework,
-MoM, recovers a meaningful fraction of this gap using code-specific
-embeddings and task clustering---without any labelled routing data or
-model fine-tuning.  The finding that code-aware embeddings
-significantly outperform generic encoders for routing establishes a
-concrete direction for domain-specific LLM routing research.
-We release our code and data pipeline to facilitate reproducible
-follow-up work.
-
-
-% ═══════════════════════════════════════════════════════════════════════════
-% References
-% ═══════════════════════════════════════════════════════════════════════════
-\bibliography{references}
-
+Additional split seeds, fold-local text baselines, pinned feature generation,
+and independent task sets are needed. A controlled live study should match agent
+scaffolding and budgets and execute patches again. Confidence intervals and
+significance analyses must account for repository dependence and configuration
+selection. This draft is not a novelty claim or a publication-ready result.
 \end{document}

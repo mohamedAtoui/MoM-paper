@@ -1,0 +1,15 @@
+{
+  "source": "local cached MoM-paper data",
+  "upstream_experiments_checkout": "26319dcb06f7ad59851e8a3bc5992e1bc63870a8",
+  "embedding_model_revisions": null,
+  "dataset_revision": null,
+  "alignment": "cached instances order exactly matches outcome IDs; embeddings lack original per-row sidecar",
+  "limitations": "Embedding model commits and original encoded-text hashes were not recorded. This is cached exploratory replay, not a full provenance reconstruction.",
+  "original_sha256": {
+    "processed/results_matrix.csv": "0941b1a75b0457e5221bb7e11cdd9da6354806920c7ff706741b8ba294c44bf6",
+    "processed/instances.parquet": "455a69e7b46f144402ce2e2e47500104a08cf500b334fd15686654b2ac6dc611",
+    "embeddings/all-MiniLM-L6-v2.npy": "6a47af4801f75dff1c128465e34243d6e22343e8ac4a952ecbf29b58468f8d01",
+    "embeddings/microsoft__codebert-base.npy": "7d91f976642169df47189f1f7be42a135c88fc503400619c15f55c3839ab95b5",
+    "embeddings/microsoft__unixcoder-base.npy": "b7eb4759fb49fa4377910bd55fb6afcb9da601ec86f0e2638e370b91bb78f787"
+  }
+}
